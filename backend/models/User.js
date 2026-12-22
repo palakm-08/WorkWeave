@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema({
         unique : true,
         trim : true,
         minlength : 5,
-        maxlength : 20
+        maxlength : 30
     },
 
     user_email : {
