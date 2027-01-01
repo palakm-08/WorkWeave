@@ -25,7 +25,6 @@ const groupSchema = new mongoose.Schema({
 
 }, {timestamps : true});
 
-groupSchema.index({created_by : 1, createdAt : 1});
 groupSchema.index({group_name : 1, created_by : 1}, {unique : true});
 
 const Group = mongoose.model('Group', groupSchema);

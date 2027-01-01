@@ -18,7 +18,7 @@ const validateRegister = (req, res, next) => {
     }
 
     const cleanUsername = username.trim();
-    const cleanEmail = user_email.trim();
+    const cleanEmail = user_email.trim().toLowerCase();
 
     if(cleanUsername.length < 5 || cleanUsername.length > 30){
         return res.status(400).json({message : 'Username must be between 5 and 30 characters long'});
@@ -52,7 +52,7 @@ const validateLogin = (req, res, next) => {
         return res.status(400).json({message : 'All the fields must be of type string'});
     }
 
-    const cleanEmail = user_email.trim();
+    const cleanEmail = user_email.trim().toLowerCase();
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if(!emailRegex.test(cleanEmail)){
@@ -140,10 +140,20 @@ router.post('/login', validateLogin, async(req, res) => {
 });
 
 router.get('/profile', authenticateToken, async(req, res) => {
-    return res.status(200).json({
+    try{
+        const user = await User.findById(req.user.id);
+
+        if(!user){
+            return res.status(404).json('User not found');
+        }
+
+        return res.status(200).json({
         message : 'User profile retrieved successfully',
-        user : req.user
-    })
+        user 
+    });
+    }catch (err){
+        return res.status(500).json({message : 'Internal server error.'});
+    }
 });
 
 router.patch('/profile', authenticateToken, async(req, res) => {
@@ -187,7 +197,7 @@ router.patch('/profile', authenticateToken, async(req, res) => {
         return res.status(400).json({message : 'Please provide a valid email address'});
     }
 
-    req.body.user_email = cleanEmail;
+    req.body.user_email = cleanEmail.toLowerCase();
 }
     if(user_password !== undefined){
         if(user_password.length < 8){

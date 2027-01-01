@@ -21,6 +21,15 @@ const groupMemberSchema = new mongoose.Schema({
 }, {timestamps : true});
 
 groupMemberSchema.index({group : 1, user :1}, {unique : true});
+groupMemberSchema.index(
+    { group: 1 },
+    {
+        unique: true,
+        partialFilterExpression: {
+            role: 'admin'
+        }
+    }
+);
 
 const GroupMember = mongoose.model('GroupMember', groupMemberSchema);
 module.exports = GroupMember;
