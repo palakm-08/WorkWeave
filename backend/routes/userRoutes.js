@@ -2,6 +2,8 @@ const router = require('express').Router();
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const authenticateToken = require('../middleware/authMiddleware');
+const Group = require('../models/Group');
+const GroupMember = require('../models/GroupMember');   
 
 const validateRegister = (req, res, next) => {
     const{username, user_email, user_password} = req.body;
@@ -259,11 +261,20 @@ router.patch('/profile', authenticateToken, async(req, res) => {
 router.delete('/profile', authenticateToken, async(req, res) => {
     try{
 
-        const user = await User.findByIdAndDelete(req.user.id);
+        const user = await User.findById(req.user.id);
 
     if(!user){
         return res.status(404).json({message : 'User not found'});
     }
+
+    const groupsCreatedByUser = await Group.find({created_by : req.user.id});
+    const groupMemberships = await GroupMember.find({user : req.user.id});
+
+    if(groupsCreatedByUser.length > 0 || groupMemberships.length > 0){
+        return res.status(400).json({message : 'Cannot delete user. User is associated with existing groups or memberships'});
+    }
+
+    await User.findByIdAndDelete(req.user.id);
 
     return res.status(200).json({
         message : 'User deleted successfully',
